@@ -1,46 +1,84 @@
-import React from 'react';
-import { Empty, Typography, Divider } from 'antd';
-import { useTodo } from '../reducers/TodoContext';
-import { selectFilteredTodos } from '../reducers/todoReducer';
-import AddTodoForm from '../components/AddTodoForm';
-import FilterBar from '../components/FilterBar';
-import StatsBar from '../components/StatsBar';
-import TodoItem from '../components/TodoItem';
+import React, { useState } from "react";
+import { Typography, Divider, Empty } from "antd";
+import AddTodoForm from "../components/UpsertTodo";
+import FilterBar from "../components/FilterBar";
+import StatsBar from "../components/StatsBar";
+import { useSelector } from "react-redux";
+import { columns } from "../constats/TodoListColumns";
+import CustomTable from "../components/CustomTable";
 
 const { Title } = Typography;
 
 const HomePage: React.FC = () => {
-  const { state } = useTodo();
-  const filtered = selectFilteredTodos(state);
+  const { todos, filter, searchQuery } = useSelector(
+    (state: any) => state.todo
+  );
+
+  const [open, setOpen] = useState(false);
+  const [selectedRecord, setSelectedRecord] = useState<any>(null);
+
+  // ✏️ EDIT
+  const handleEdit = (record: any) => {
+    setSelectedRecord(record);
+    setOpen(true);
+  };
+
+  // ➕ NEW TASK (FIX shumë i rëndësishëm)
+  const handleNew = () => {
+    setSelectedRecord(null);
+    setOpen(true);
+  };
+
+  // 🔍 FILTER + SEARCH
+  const filteredTodos = (todos || [])
+    .filter((t: any) => {
+      if (filter === "all") return true;
+      return t.status === filter;
+    })
+    .filter((t: any) =>
+      (t.title ?? "")
+        .toLowerCase()
+        .includes((searchQuery ?? "").toLowerCase())
+    );
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>My Tasks</Title>
-        <AddTodoForm />
+      {/* HEADER */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: 20,
+        }}
+      >
+        <Title level={3} style={{ margin: 0 }}>
+          My Tasks
+        </Title>
+
+        {/* 🔥 IMPORTANT: përdor handleNew */}
+        <AddTodoForm
+          open={open}
+          setOpen={setOpen}
+          initialValues={selectedRecord}
+        />
       </div>
 
+      {/* STATS */}
       <StatsBar />
 
+      {/* FILTER + SEARCH */}
       <FilterBar />
 
-      <Divider style={{ margin: '16px 0' }} />
+      <Divider />
 
-      {filtered.length === 0 ? (
-        <Empty
-          description={
-            state.todos.length === 0
-              ? 'No tasks yet. Add your first task!'
-              : 'No tasks match your current filter.'
-          }
-          style={{ padding: '40px 0' }}
-        />
+      {/* EMPTY STATE */}
+      {filteredTodos.length === 0 ? (
+        <Empty description="No tasks found" />
       ) : (
-        <div>
-          {filtered.map((todo) => (
-            <TodoItem key={todo.id} todo={todo} />
-          ))}
-        </div>
+        <CustomTable
+          dataSource={filteredTodos}
+          columns={columns(handleEdit)}
+        />
       )}
     </div>
   );

@@ -1,45 +1,44 @@
-import React from 'react';
-import { Input, Segmented, Button, Tooltip } from 'antd';
-import { SearchOutlined, ClearOutlined } from '@ant-design/icons';
-import { useTodo } from '../reducers/TodoContext';
-import type { FilterStatus } from '../types/todo';
+import React from "react";
+import { Input, Segmented } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import { SearchOutlined } from "@ant-design/icons";
+import { setFilter, setSearch } from "../store/reducers/todoSlice";
 
 const FilterBar: React.FC = () => {
-  const { state, dispatch } = useTodo();
-  const completedCount = state.todos.filter((t) => t.completed).length;
+  const dispatch = useDispatch();
+  const { searchQuery, filter } = useSelector((state: any) => state.todo);
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 10,
+        alignItems: "center",
+      }}
+    >
+      {/* 🔍 SEARCH */}
       <Input
-        prefix={<SearchOutlined style={{ color: '#bbb' }} />}
+        prefix={<SearchOutlined style={{ color: "#bbb" }} />}
         placeholder="Search tasks…"
-        value={state.searchQuery}
-        onChange={(e) => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
+        value={searchQuery}
+        onChange={(e) => dispatch(setSearch(e.target.value))}
         allowClear
         style={{ flex: 1, minWidth: 180 }}
       />
 
+      {/* 🎯 FILTER */}
       <Segmented
+        value={filter} // 🔥 IMPORTANT (e mban selected button)
         options={[
-          { label: 'All', value: 'all' },
-          { label: 'Active', value: 'active' },
-          { label: 'Completed', value: 'completed' },
+          { label: "All", value: "all" },
+          { label: "Idle", value: "idle" },
+          { label: "Edited", value: "edited" },
+          { label: "In Progress", value: "in progress" },
+          { label: "Done", value: "done" },
         ]}
-        value={state.filter}
-        onChange={(val) => dispatch({ type: 'SET_FILTER', payload: val as FilterStatus })}
+        onChange={(value) => dispatch(setFilter(value as any))}
       />
-
-      {completedCount > 0 && (
-        <Tooltip title={`Remove ${completedCount} completed task${completedCount > 1 ? 's' : ''}`}>
-          <Button
-            icon={<ClearOutlined />}
-            size="small"
-            onClick={() => dispatch({ type: 'CLEAR_COMPLETED' })}
-          >
-            Clear completed ({completedCount})
-          </Button>
-        </Tooltip>
-      )}
     </div>
   );
 };

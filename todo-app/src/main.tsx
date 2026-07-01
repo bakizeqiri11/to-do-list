@@ -1,26 +1,13 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
-import { ConfigProvider, App as AntApp } from 'antd';
-import { router } from './router';
-import { TodoProvider } from './reducers/TodoContext';
-import './index.css';
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App.tsx'
+import './index.css' // Global styles
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: '#1677ff',
-          borderRadius: 8,
-        },
-      }}
-    >
-      <AntApp>
-        <TodoProvider>
-          <RouterProvider router={router} />
-        </TodoProvider>
-      </AntApp>
-    </ConfigProvider>
-  </React.StrictMode>
-);
+// The exclamation mark (!) tells TypeScript that the element definitely exists
+const rootElement = document.getElementById('root')!;
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
